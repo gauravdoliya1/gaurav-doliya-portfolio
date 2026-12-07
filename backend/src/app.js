@@ -47,6 +47,11 @@ app.get(["/a", "/a/"], (req, res, next) => {
   next();
 });
 
+// Permanent SEO redirect from legacy /blog and /blog/ to canonical /blogs/
+app.get(["/blog", "/blog/"], (req, res) => {
+  return res.redirect(301, "/blogs/");
+});
+
 app.use(
   "/uploads",
   express.static(uploadsDir, {

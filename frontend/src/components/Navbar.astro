@@ -6,7 +6,7 @@ const isBlogPage = currentPath.startsWith("/blog") || currentPath.startsWith("/b
 const links = [
   { name: "HOME", href: isHome ? "#home" : "/" },
   { name: "EXPERIENCE", href: isHome ? "#experience" : "/#experience" },
-  { name: "BLOGS", href: "/blogs", isActive: isBlogPage },
+  { name: "BLOGS", href: "/blogs/", isActive: isBlogPage },
   { name: "PROJECTS", href: isHome ? "#projects" : "/#projects" },
   { name: "CONTACT", href: isHome ? "#contact" : "/#contact" },
 ];

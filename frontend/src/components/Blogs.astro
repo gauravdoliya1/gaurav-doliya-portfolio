@@ -30,7 +30,7 @@ const featuredBlogs = blogs.slice(0, 3);
 
       <!-- Link to the dedicated blogs page -->
       <a
-        href="/blogs"
+        href="/blogs/"
         class="group inline-flex items-center gap-2 self-start sm:self-end rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/80 px-5 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white shadow-sm transition-all hover:border-accent  hover:text-white dark:hover:border-accent dark:hover:bg-accent"
       >
         <span>View All Articles ({blogs.length})</span>
@@ -54,7 +54,7 @@ const featuredBlogs = blogs.slice(0, 3);
       {
         featuredBlogs.map((post) => (
           <a
-            href={`/blog/${post.slug}`}
+            href={`/blog/${post.slug}/`}
             class="group flex flex-col overflow-hidden rounded-[26px] border border-zinc-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl dark:border-zinc-800/90 dark:bg-[#121215] hover:border-zinc-300 dark:hover:border-zinc-700"
           >
             <!-- Blank Image Placeholder Area -->
