@@ -1,6 +1,7 @@
 ---
 // src/pages/blog.astro
 import Navbar from "../components/Navbar.astro";
+import SeoHead from "../components/SeoHead.astro";
 import { blogs } from "../data/blogs";
 import "../styles/global.css";
 ---
@@ -16,6 +17,11 @@ import "../styles/global.css";
     <meta
       name="description"
       content="Articles, workflows, and insights on 3D motion graphics, Octane Render lookdev, and cinematic post-production by Gaurav Doliya."
+    />
+    <SeoHead
+      title="Articles & Writing | Gaurav Doliya"
+      description="Articles, workflows, and insights on 3D motion graphics, Octane Render lookdev, and cinematic post-production by Gaurav Doliya."
+      canonicalPath="/blogs/"
     />
 
     <!-- Google Fonts: Anton & Plus Jakarta Sans -->

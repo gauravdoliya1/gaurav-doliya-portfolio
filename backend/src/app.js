@@ -61,21 +61,40 @@ app.use(
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
 
-  // Catch-all handler for SPA and Astro routes in Express 5
+  // Catch-all handler for Astro static routes in Express 5
   app.use((req, res, next) => {
     if (req.path.startsWith("/api") || req.path.startsWith("/uploads")) {
       return next();
     }
-    const cleanPath = req.path.replace(/^\//, "");
+    const cleanPath = req.path.replace(/^\/+/, "");
+    if (!cleanPath) {
+      return res.sendFile(path.resolve(distDir, "index.html"));
+    }
+
     const indexPath = path.resolve(distDir, cleanPath, "index.html");
-    if (cleanPath && fs.existsSync(indexPath)) {
+    if (
+      indexPath.startsWith(distDir + path.sep) &&
+      fs.existsSync(indexPath) &&
+      fs.statSync(indexPath).isFile()
+    ) {
       return res.sendFile(indexPath);
     }
+
     const filePath = path.resolve(distDir, cleanPath);
-    if (cleanPath && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+    if (
+      filePath.startsWith(distDir + path.sep) &&
+      fs.existsSync(filePath) &&
+      fs.statSync(filePath).isFile()
+    ) {
       return res.sendFile(filePath);
     }
-    res.sendFile(path.resolve(distDir, "index.html"));
+
+    // Never return homepage HTML (soft-404) for missing XML, TXT, or static asset files
+    if (path.extname(cleanPath)) {
+      return res.status(404).type("text/plain").send("Not Found");
+    }
+
+    return res.status(404).sendFile(path.resolve(distDir, "index.html"));
   });
 } else {
   app.get("/", (req, res) => {

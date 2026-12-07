@@ -2,6 +2,7 @@
 // src/pages/blog/[slug].astro
 import { blogs, type BlogPost } from "../../data/blogs";
 import Navbar from "../../components/Navbar.astro";
+import SeoHead from "../../components/SeoHead.astro";
 import "../../styles/global.css";
 
 export function getStaticPaths() {
@@ -20,6 +21,8 @@ const { post } = Astro.props;
 const currentIndex = blogs.findIndex((b) => b.slug === post.slug);
 const prevPost = currentIndex > 0 ? blogs[currentIndex - 1] : null;
 const nextPost = currentIndex < blogs.length - 1 ? blogs[currentIndex + 1] : null;
+const parsedDate = new Date(post.date);
+const publishedIso = Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate.toISOString();
 ---
 
 <html lang="en" class="dark">
@@ -31,6 +34,14 @@ const nextPost = currentIndex < blogs.length - 1 ? blogs[currentIndex + 1] : nul
     <meta name="viewport" content="width=device-width" />
     <title>{post.title} | Gaurav Doliya</title>
     <meta name="description" content={post.excerpt} />
+    <SeoHead
+      title={`${post.title} | Gaurav Doliya`}
+      description={post.excerpt}
+      canonicalPath={`/blog/${post.slug}/`}
+      ogType="article"
+      image={post.coverImage || "/img.jpg"}
+      publishedTime={publishedIso}
+    />
 
     <!-- Google Fonts: Anton & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

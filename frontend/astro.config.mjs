@@ -130,6 +130,7 @@ function devApiPlugin() {
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://gauravdoliya.in",
   vite: {
     plugins: [tailwindcss(), devApiPlugin()],
   },
