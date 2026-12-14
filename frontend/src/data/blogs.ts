@@ -1,5 +1,7 @@
 export interface BlogSection {
   heading?: string;
+  image?: string;
+  imageAlt?: string;
   paragraphs: string[];
   callout?: string;
   listItems?: string[];
@@ -14,6 +16,7 @@ export interface BlogPost {
   category: string;
   readTime: string;
   coverImage: string;
+  showCoverImage?: boolean;
   author: {
     name: string;
     role: string;
@@ -26,6 +29,82 @@ export interface BlogPost {
 
 export const blogs: BlogPost[] = [
   {
+    id: "7",
+    slug: "designing-with-purpose-5-approaches-to-teaching-design",
+    title: "Designing with Purpose: 5 Approaches to Teaching Design",
+    subtitle: "Five complementary approaches can make the teaching of design purposeful, engaging and inclusive: inquiry, conceptual and contextual learning, collaboration, differentiation, and assessment-informed teaching.",
+    date: "Dec 13, 2026",
+    category: "Design Education",
+    readTime: "4 min read",
+    coverImage: "/blogs/designing-with-purpose/cover.png",
+    showCoverImage: true,
+    author: {
+      name: "Gaurav Doliya",
+      role: "Visual Arts & Digital Media Educator",
+      avatar: "/img.jpg",
+    },
+    excerpt: "Designing isn’t just about looks. Good teaching of design involves enabling students to learn what to do and how to consider their decisions.",
+    tags: ["Design", "Design Thinking", "Design Principles"],
+    sections: [
+      {
+        paragraphs: [
+          "Designing isn’t just about looks. When creating a poster, product, post or digital interface, students decide how others will understand and use their work. Good teaching of design involves enabling students to learn what to do and how to consider their decisions.",
+          "Five complementary approaches can make the teaching of design purposeful, engaging and inclusive: inquiry, conceptual and contextual learning, collaboration, differentiation, and assessment-informed teaching. This overall philosophy is also reflected in the approach followed by IB schools."
+        ]
+      },
+      {
+        heading: "1. Begin with curiosity: inquiry-based learning",
+        image: "/blogs/designing-with-purpose/inquiry.png",
+        imageAlt: "Three students sketch a clearer school wayfinding sign while studying a corridor map.",
+        paragraphs: [
+          "Rather than providing a model to replicate, a teacher could ask students the question: <em>What can we do to change this sign to make it easy for all visitors to find the library?</em> Students will be able to watch people use the space, find out what is causing the issues, draw out proposed solutions and experiment with their ideas with users.",
+          "Inquiry promotes learning before doing. It can also provide them with a logical justification for using other elements like emphasis (<em>what the viewer is most likely to see first</em>) and movement (<em>where the viewer’s eye is directed</em>)."
+        ]
+      },
+      {
+        heading: "2. Connect concepts to context",
+        paragraphs: [
+          "For design projects, concepts can be added in relation to communication, identity, accessibility and sustainability. Students can then transfer these concepts to live audiences and settings. For instance, balance can refer to the way the visual weight is distributed in a poster, the stability of a product or the organization of objects in a room.",
+          "A contextual approach involves students thinking about who the design is for and what the design does and what may not have been thought of. This gives rise to the meaning of other principles, like contrast, proportion and unity. A design should be easily read, suitable to its intended audience and should be coherent as a whole.",
+          "Establishing links to the context is also good preparation for transferring knowledge from one project to another. They start to see design as a tool which can be used in many diverse ways to solve problems, rather than it being a word to learn."
+        ]
+      },
+      {
+        heading: "3. Strengthen ideas through collaboration",
+        image: "/blogs/designing-with-purpose/collaboration.png",
+        imageAlt: "Three students work on the same package design by sketching, building a model and using a laptop.",
+        paragraphs: [
+          "Constructive feedback may be used to reveal opportunities that a designer wouldn’t pick up on on their own. Students can show initial designs to share why they made the choices they did and ask classmates questions about their designs from a different point of view.",
+          "Collaboration also provides the opportunity for students to grasp the interaction of design principles. A group may increase the contrast to enhance the central message, but not so much that it loses a certain cohesiveness of the composition."
+        ]
+      },
+      {
+        heading: "4. Make room for different strengths: differentiation",
+        paragraphs: [
+          "Students are diverse in their experiences, abilities and preferences for the expression of ideas. Teachers will have a variety of materials, tools, examples and levels of support and guidance, but a meaningful challenge for all.",
+          "Students may use digital media, model or draw by hand in one project. The provision of alternatives allows additional learners to explore principles like pattern and rhythm in various ways that are in line with their strengths and supports the development of new skills."
+        ]
+      },
+      {
+        heading: "5. Treat assessment as part of the creative process",
+        image: "/blogs/designing-with-purpose/assessment.png",
+        imageAlt: "A teacher points to a digital package design as a student reviews it on a laptop.",
+        paragraphs: [
+          "Students can best be evaluated on the process of designing if this evaluation is part of the design process. A design critique, draft review or user test can show if the design works as it is intended to.",
+          "Students can then edit their writing and give reasons why they made their choices. They may change the balance to provide a more stable effect or they may alter the emphasis to make the most salient information stand out. This feedback and revision process encourages reflection and enhances design judgements."
+        ]
+      },
+      {
+        heading: "Design principles: a toolkit, not a formula",
+        paragraphs: [
+          "The usual principles of visual design are balance, contrast, emphasis, movement, pattern, rhythm and unity. Balance — divides the visual weight; contrast — differentiates the parts; emphasis — creates a focal point; movement — leads the eye; pattern and rhythm — repetition for order or pace; and unity gives the parts a sense of being together. These principles are all interrelated and can interact with each other, for example, a single design choice can impact multiple principles.",
+          "The principles aren’t an inflexible set of rules or even a universal set of rules among all design disciplines. Rather, they give students a language for discussing visual material, making decisions, and predicting the impact of decisions on an audience.",
+          "These five ways, when applied to the principles of design, enable teachers to educate pupils about finding out what they need, developing and improving their ideas, collaborating and working co-operatively with others and responding effectively to feedback. The result is a completed artefact, the result is a learner who can describe how design communicates, why certain design decisions are important and for whom the design is important."
+        ]
+      }
+    ]
+  },
+  {
     id: "1",
     slug: "cinema4d-octane-lookdev-masterclass",
     title: "Mastering 3D LookDev with Cinema 4D & Octane Render",
@@ -36,7 +115,7 @@ export const blogs: BlogPost[] = [
     coverImage: "/blogs/wave1.jpg",
     author: {
       name: "Gaurav Doliya",
-      role: "Graphic & Motion Designer",
+      role: "Visual Arts & Digital Media Educator",
       avatar: "/img.jpg",
     },
     excerpt: "Achieving cinematic photorealism in 3D motion graphics by understanding micro-surface imperfections, Octane nodes, and light bounce.",
@@ -83,7 +162,7 @@ export const blogs: BlogPost[] = [
     coverImage: "/blogs/wave2.jpg",
     author: {
       name: "Gaurav Doliya",
-      role: "Graphic & Motion Designer",
+      role: "Visual Arts & Digital Media Educator",
       avatar: "/img.jpg",
     },
     excerpt: "Exploring the latest trends in kinetic easing curves, variable typography, and fluid micro-interactions for modern branding.",
@@ -129,7 +208,7 @@ export const blogs: BlogPost[] = [
     coverImage: "/blogs/wave3.jpg",
     author: {
       name: "Gaurav Doliya",
-      role: "Graphic & Motion Designer",
+      role: "Visual Arts & Digital Media Educator",
       avatar: "/img.jpg",
     },
     excerpt: "How structured ACES node trees and color theory turn raw captured footage into broadcast-grade visual spectacle.",
@@ -175,7 +254,7 @@ export const blogs: BlogPost[] = [
     coverImage: "/blogs/wave4.jpg",
     author: {
       name: "Gaurav Doliya",
-      role: "Graphic & Motion Designer",
+      role: "Visual Arts & Digital Media Educator",
       avatar: "/img.jpg",
     },
     excerpt: "Building high-performance procedural environments using field-based math nodes, weight distributions, and real-time instancing.",
@@ -214,7 +293,7 @@ export const blogs: BlogPost[] = [
     coverImage: "/blogs/wave5.jpg",
     author: {
       name: "Gaurav Doliya",
-      role: "Graphic & Motion Designer",
+      role: "Visual Arts & Digital Media Educator",
       avatar: "/img.jpg",
     },
     excerpt: "How pairing rhythmic riser frequencies, tactile Foley clicks, and whooshes elevates 3D motion into visceral experiences.",
@@ -253,7 +332,7 @@ export const blogs: BlogPost[] = [
     coverImage: "/blogs/wave6.jpg",
     author: {
       name: "Gaurav Doliya",
-      role: "Graphic & Motion Designer",
+      role: "Visual Arts & Digital Media Educator",
       avatar: "/img.jpg",
     },
     excerpt: "Bridging the gap between traditional pre-rendered 3D motion design and zero-wait real-time game engine production.",

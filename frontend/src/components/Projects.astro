@@ -14,19 +14,19 @@ interface Project {
 const projects: Project[] = [
   {
     id: "01",
-    title: "Motion Graphics Curriculum Brief",
-    category: "Curriculum Design",
-    tag: "Teaching Resource",
-    description: "End-to-end project brief series taking students from concept to final motion graphic delivery, modelled on real studio pipelines and designed to reward process iteration.",
-    tools: ["After Effects", "Premiere Pro", "Illustrator"],
-    year: "2025",
+    title: "AI-Driven Content & Motion Pipelines",
+    category: "Curriculum & AI Design",
+    tag: "NIT Delhi & University of Delhi",
+    description: "End-to-end promotional campaign and motion graphics pipelines embedding Generative AI tools into layouts, emphasizing critical evaluation of AI assets against brief requirements.",
+    tools: ["After Effects", "Generative AI", "Premiere Pro"],
+    year: "2026",
   },
   {
     id: "02",
-    title: "Student Portfolio Reviews — Dice Academy",
-    category: "Portfolio Mentoring",
-    tag: "Academic Leadership",
-    description: "Structured critique-and-review cycles guiding students through portfolio building across motion design, compositing and visual identity, mapped to industry hiring benchmarks.",
+    title: "Studio-Style Portfolio Mentoring",
+    category: "Academic Leadership",
+    tag: "Dice Academy · MAAC",
+    description: "Structured critique cycles, process documentation, and practical assessments guiding students from brief to finished film and portfolio — with alumni placed at MPL, MPC, Portronics & Hammer.",
     tools: ["After Effects", "Photoshop", "InDesign"],
     year: "2025",
   },
@@ -35,7 +35,7 @@ const projects: Project[] = [
     title: "CGI Compositing — ZIMA Digitals",
     category: "Post-Production",
     tag: "Commercial Studio",
-    description: "Integrated CGI elements with live-action footage within a commercial studio pipeline at ZIMA Digitals, Mumbai — the industry experience underpinning all classroom teaching.",
+    description: "Integrated CGI elements with live-action footage within a commercial studio pipeline at ZIMA Digitals, Mumbai — the real-world production craft underpinning all classroom teaching.",
     tools: ["After Effects", "Blender", "Photoshop"],
     year: "2019",
   },
@@ -83,7 +83,7 @@ const projects: Project[] = [
               <div>
                 <!-- Category & Year -->
                 <div class="flex items-center justify-between text-xs font-semibold">
-                  <span class="uppercase tracking-wider ">
+                  <span class="uppercase tracking-wider" style="color: var(--accent, #7C3AED);">
                     {item.category}
                   </span>
                   <span class="text-zinc-400 dark:text-zinc-500 font-mono">
@@ -97,7 +97,7 @@ const projects: Project[] = [
                 </h3>
 
                 <!-- Description -->
-                <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 line-clamp-2">
+                <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
                   {item.description}
                 </p>
               </div>

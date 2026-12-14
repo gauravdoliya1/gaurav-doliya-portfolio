@@ -174,17 +174,27 @@ const publishedIso = Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate
           </div>
         </header>
 
-        <!-- Featured Banner (Blank Image Space Container) -->
-        <div class="my-10 relative overflow-hidden rounded-3xl border border-zinc-200 dark:border-zinc-800/80 aspect-[16/9] sm:aspect-[21/9] bg-zinc-100 dark:bg-[#121215] shadow-inner flex items-end p-5 sm:p-7">
-          <!-- Bottom Pill Badges -->
-          <div class="flex flex-wrap items-center gap-2 z-10">
-            {post.tags.map((tag) => (
-              <span class="rounded-full bg-zinc-200/90 dark:bg-zinc-800/90 px-3.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 border border-zinc-300/60 dark:border-zinc-700/60 shadow-sm">
-                {tag}
-              </span>
-            ))}
+        <!-- Featured Banner -->
+        {post.showCoverImage && post.coverImage ? (
+          <div class="my-10 overflow-hidden rounded-3xl border border-zinc-200 dark:border-zinc-800/80 aspect-[16/9] sm:aspect-[21/9] bg-zinc-100 dark:bg-[#121215] shadow-inner">
+            <img
+              src={post.coverImage}
+              alt={post.title}
+              class="h-full w-full object-cover"
+            />
           </div>
-        </div>
+        ) : (
+          <div class="my-10 relative overflow-hidden rounded-3xl border border-zinc-200 dark:border-zinc-800/80 aspect-[16/9] sm:aspect-[21/9] bg-zinc-100 dark:bg-[#121215] shadow-inner flex items-end p-5 sm:p-7">
+            <!-- Bottom Pill Badges -->
+            <div class="flex flex-wrap items-center gap-2 z-10">
+              {post.tags.map((tag) => (
+                <span class="rounded-full bg-zinc-200/90 dark:bg-zinc-800/90 px-3.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 border border-zinc-300/60 dark:border-zinc-700/60 shadow-sm">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         <!-- Pull Quote Excerpt -->
         <div class="my-10 border-l-2 border-accent pl-6 py-2">
@@ -203,10 +213,22 @@ const publishedIso = Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate
                 </h2>
               )}
 
+              {sec.image && (
+                <figure class="my-6 overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/40">
+                  <img
+                    src={sec.image}
+                    alt={sec.imageAlt || sec.heading || post.title}
+                    class="w-full h-auto object-cover"
+                    loading="lazy"
+                  />
+                </figure>
+              )}
+
               {sec.paragraphs.map((para) => (
-                <p class="text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 font-normal">
-                  {para}
-                </p>
+                <p
+                  class="text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 font-normal"
+                  set:html={para}
+                />
               ))}
 
               {sec.callout && (

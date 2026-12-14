@@ -1,0 +1,130 @@
+---
+// src/components/Workshops.astro
+
+interface WorkshopSession {
+  year: string;
+  title: string;
+  institution: string;
+  context: string;
+  description: string;
+  tags: string[];
+}
+
+const workshops: WorkshopSession[] = [
+  {
+    year: "2026",
+    title: "Graphic Design × AI Masterclass — Radiance 2026",
+    institution: "NIT Delhi",
+    context: "Annual art and design festival",
+    description:
+      "Guided learners in embedding Generative AI tools into motion design and static layouts, emphasizing critical evaluation of AI assets against project requirements.",
+    tags: ["Generative AI", "Motion Design", "Layout Evaluation"]
+  },
+  {
+    year: "2026",
+    title: "Graphic Design & AI Seminar",
+    institution: "Sri Aurobindo College, University of Delhi",
+    context: "Placement Cell",
+    description:
+      "Partnered with the institutional Placement Cell to instruct undergraduates on visual composition standards and industry workflows.",
+    tags: ["Visual Composition", "Industry Workflows", "AI Integration"]
+  },
+  {
+    year: "2026",
+    title: "AI-Driven Content Pipelines",
+    institution: "University of Delhi",
+    context: "Hands-on Pipeline Mentorship",
+    description:
+      "Mentored attendees through an end-to-end promotional campaign, leveraging generative art generators and digital editing software to craft a finished media piece.",
+    tags: ["Promotional Campaign", "Generative Art", "Digital Editing"]
+  },
+  {
+    year: "2026",
+    title: "ICT Module — Visual & Presentation Design",
+    institution: "Govt. Co-Ed Sarvodaya Vidyalaya",
+    context: "School ICT Curriculum",
+    description:
+      "Instructed secondary students in slide design, information architecture, and visual hierarchy using Canva for the school's ICT curriculum.",
+    tags: ["Canva", "Information Architecture", "Visual Hierarchy"]
+  },
+  {
+    year: "2025",
+    title: "Graphic Design Workshop — Radiance 2025",
+    institution: "NIT Delhi",
+    context: "Annual art and design festival",
+    description:
+      "Facilitated a studio-style design workshop for participants during NIT Delhi's annual creative festival.",
+    tags: ["Studio Workshop", "Graphic Design", "Creative Critique"]
+  }
+];
+---
+
+<section
+  id="workshops"
+  class="scroll-mt-16 relative bg-[#F5F5F5] text-zinc-900 dark:bg-black dark:text-white pt-10 sm:pt-16 pb-12 sm:pb-24 transition-colors duration-200"
+>
+  <div class="mx-auto max-w-7xl px-6 sm:px-8">
+    <!-- Section Header -->
+    <div class="pb-6 sm:pb-8">
+      <h2
+        class="flex flex-wrap items-baseline gap-x-5 sm:gap-x-7 lg:gap-x-9 text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-wider text-zinc-900 dark:text-white font-['Anton',sans-serif] transition-colors duration-200"
+      >
+        <span>WORKSHOPS &amp;</span>
+        <span>GUEST SESSIONS</span>
+      </h2>
+      <p
+        class="mt-4 max-w-3xl text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300 font-normal transition-colors duration-200"
+      >
+        Led interactive guest sessions and hands-on workshops across educational institutions, covering foundational graphic design principles, modern AI integration, and practical production software.
+      </p>
+    </div>
+
+    <!-- Full-Width Horizontal Line Divider -->
+    <div class="border-b border-zinc-200 dark:border-zinc-800 transition-colors duration-200 mb-8 sm:mb-12"></div>
+
+    <!-- Sessions Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+      {
+        workshops.map((session) => (
+          <article class="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-zinc-300 hover:shadow-lg dark:border-zinc-800 dark:bg-[#121215] dark:hover:border-zinc-700">
+            <div>
+              <!-- Year & Context -->
+              <div class="flex items-center justify-between gap-3 text-xs font-extrabold uppercase tracking-wider">
+                <span style="color: var(--accent, #7C3AED);">
+                  {session.context}
+                </span>
+                <span class="font-mono text-zinc-400 dark:text-zinc-500">
+                  {session.year}
+                </span>
+              </div>
+
+              <!-- Title -->
+              <h3 class="mt-2.5 text-xl font-bold tracking-tight text-zinc-900 dark:text-white leading-snug">
+                {session.title}
+              </h3>
+
+              <!-- Institution -->
+              <p class="mt-1 text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                {session.institution}
+              </p>
+
+              <!-- Description -->
+              <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                {session.description}
+              </p>
+            </div>
+
+            <!-- Focus Tags -->
+            <div class="mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800/80 flex flex-wrap gap-2">
+              {session.tags.map((tag) => (
+                <span class="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
