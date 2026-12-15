@@ -1,8 +1,20 @@
+export interface BlogSubsection {
+  subheading: string;
+  text: string;
+  image?: string;
+  imageAlt?: string;
+}
+
 export interface BlogSection {
   heading?: string;
   image?: string;
   imageAlt?: string;
   paragraphs: string[];
+  subsections?: BlogSubsection[];
+  table?: {
+    headers: string[];
+    rows: string[][];
+  };
   callout?: string;
   listItems?: string[];
 }
@@ -100,6 +112,166 @@ export const blogs: BlogPost[] = [
           "The usual principles of visual design are balance, contrast, emphasis, movement, pattern, rhythm and unity. Balance — divides the visual weight; contrast — differentiates the parts; emphasis — creates a focal point; movement — leads the eye; pattern and rhythm — repetition for order or pace; and unity gives the parts a sense of being together. These principles are all interrelated and can interact with each other, for example, a single design choice can impact multiple principles.",
           "The principles aren’t an inflexible set of rules or even a universal set of rules among all design disciplines. Rather, they give students a language for discussing visual material, making decisions, and predicting the impact of decisions on an audience.",
           "These five ways, when applied to the principles of design, enable teachers to educate pupils about finding out what they need, developing and improving their ideas, collaborating and working co-operatively with others and responding effectively to feedback. The result is a completed artefact, the result is a learner who can describe how design communicates, why certain design decisions are important and for whom the design is important."
+        ]
+      }
+    ]
+  },
+  {
+    id: "8",
+    slug: "colour-theory-explained-build-palettes-that-work",
+    title: "Colour Theory Explained",
+    subtitle: "How to Build Palettes That Actually Work",
+    date: "Dec 14, 2026",
+    category: "Colour Theory",
+    readTime: "5 min read",
+    coverImage: "/blogs/colour-theory-explained/cover.webp",
+    showCoverImage: true,
+    author: {
+      name: "Gaurav Doliya",
+      role: "Visual Arts & Digital Media Educator",
+      avatar: "/img.jpg",
+    },
+    excerpt: "Colour theory is useful as it enables designers to make informed decisions, producing well designed, harmonious and meaningful colour palettes rather than just mixing colours together in the hope that they will look good.",
+    tags: ["Colour Theory", "Design", "Visual Identity"],
+    sections: [
+      {
+        heading: "Introduction",
+        paragraphs: [
+          "Colour is an extremely important area in design. It can be used to catch attention and also convey feelings. It is also key in creating aesthetically pleasing designs and even affects people’s perception of a brand or product. Correctly deciding on colours can be a difficult task, particularly for those who are new to design.",
+          "Colour theory is useful as it enables designers to make informed decisions, producing well designed, harmonious and meaningful colour palettes rather than just mixing colours together in the hope that they will look good.",
+          "Within this guide we will look at the colour wheel, different colour harmonies and the psychology behind colours. We will also provide tips on how to successfully construct colour palettes."
+        ]
+      },
+      {
+        heading: "Understanding the Colour Wheel",
+        image: "/blogs/colour-theory-explained/colour-wheel.webp",
+        imageAlt: "The Colour Wheel: A Guide to Traditional RYB Colour Theory",
+        paragraphs: [
+          "This is the basis of colour theory and displays the relationship between various colours in a circular format. Colours are typically grouped into three groups:"
+        ],
+        subsections: [
+          {
+            subheading: "Primary Colours",
+            text: "Traditionally these are red, blue and yellow and are recognised as key base colours that can then be combined with each other to form further colours."
+          },
+          {
+            subheading: "Secondary Colours",
+            text: "These are developed by combining two primary colours and include green, orange and purple."
+          },
+          {
+            subheading: "Tertiary Colours",
+            text: "These are produced when a primary colour is blended with an adjacent secondary colour. Examples include blue-green, red-orange and yellow-green."
+          }
+        ],
+        callout: "Having knowledge of the colour wheel can therefore help to recognise aesthetically pleasing colour combinations and achieve a feeling of balance."
+      },
+      {
+        heading: "Understanding Colour Harmony",
+        image: "/blogs/colour-theory-explained/colour-harmony.webp",
+        imageAlt: "Understanding Colour Harmonies: Complementary, Analogous, Triadic, and Monochromatic",
+        paragraphs: [
+          "Designers can utilise a variety of colour harmonies to reflect the tone and function of their designs. Common colour harmonies include:"
+        ],
+        subsections: [
+          {
+            subheading: "Complementary",
+            text: "These are colours that are directly across from each other on the colour wheel (such as blue and orange or red and green). This is an effective method as it provides high contrast and can highlight key areas."
+          },
+          {
+            subheading: "Analogous",
+            text: "These colours are adjacent to each other on the colour wheel (for example, blue, blue-green and green). This results in a soft, natural and harmonious effect."
+          },
+          {
+            subheading: "Triadic",
+            text: "This is when three colours are selected which are equally spaced on the colour wheel. An example would be red, yellow and blue. It produces a bright but balanced result."
+          },
+          {
+            subheading: "Monochromatic",
+            text: "Within a monochromatic scheme a range of tints, tones and shades of one colour are used. For instance, a design may incorporate light blue, medium blue and dark navy. This results in a simple and uniform design."
+          }
+        ],
+        callout: "The most appropriate colour harmony should be chosen to convey the required message."
+      },
+      {
+        heading: "The Emotional Impact of Colour",
+        image: "/blogs/colour-theory-explained/emotional-impact.webp",
+        imageAlt: "The Emotional Impact of Colour: A Guide to Color Psychology",
+        paragraphs: [
+          "As well as being visually pleasing, colours can affect people and even be used to convey messages. Typical links are as follows:"
+        ],
+        table: {
+          headers: ["Colour", "Common Associations"],
+          rows: [
+            ["Red", "Energy, passion, exhilaration and urgency"],
+            ["Blue", "Trust, serenity, security and professionalism"],
+            ["Yellow", "Joy, positivity and innovation"],
+            ["Green", "Nature, development, newness and health"],
+            ["Purple", "Opulence and innovation"],
+            ["Orange", "Warmth, energy and approachability"],
+            ["Black", "Class, refinement and power"],
+            ["White", "Uncomplicated, clean and minimalist"]
+          ]
+        },
+        callout: "While there are general associations between colours and meanings, these can also be affected by culture, situation, individual life experiences and other colours that are paired with a colour. Example: Blue can be used within a corporate brand to represent trustworthiness. A paler version can then be used to provide a tranquil and soothing environment within a wellbeing brand."
+      },
+      {
+        heading: "How to Build a Colour Palette That Works",
+        paragraphs: [
+          "While colour theory can be beneficial to a designer, it is the application of this knowledge which will further improve a person’s skills. Below are some key pointers to follow when designing a colour scheme."
+        ],
+        subsections: [
+          {
+            subheading: "Step 1: Determine the Design",
+            text: "Consider what type of design you are working on, for instance a website, logo, social media content, packaging or advert. Then define who the target audience is and what you wish to convey."
+          },
+          {
+            subheading: "Step 2: Decide on the Main Colour",
+            text: "Identify a primary colour which encapsulates the feeling you are trying to produce. Green may be appropriate for an environmentally conscious brand, and blue could be suitable for a tech-based business.",
+            image: "/blogs/colour-theory-explained/brand-identity.webp",
+            imageAlt: "Colour in Brand Identity: Technology vs Sustainability"
+          },
+          {
+            subheading: "Step 3: Identify Additional Colours",
+            text: "Using colour harmony, decide on supplementary colours which complement or are analogous to your hero colour."
+          },
+          {
+            subheading: "Step 4: Incorporate Neutrals",
+            text: "White, black, grey and beige can all be used to add balance to a colour scheme. They can also stop designs becoming too busy."
+          },
+          {
+            subheading: "Step 5: Ensure Good Contrast and Legibility",
+            text: "Although an aesthetically pleasing combination can be produced, not all of these will be suitable for use. In particular, for sites, apps and digital mediums, it is essential that there is good contrast between text and its background so that it can easily be read.",
+            image: "/blogs/colour-theory-explained/colour-contrast.webp",
+            imageAlt: "Good vs Poor Colour Contrast Comparison"
+          },
+          {
+            subheading: "Step 6: Trial Your Palette",
+            text: "Place your colours within a design and analyse how they function together. Consider their effectiveness for section headers, backdrops, buttons and imagery. Amend your scheme where required.",
+            image: "/blogs/colour-theory-explained/palette-in-action.webp",
+            imageAlt: "A Palette in Action: UI/UX Design System"
+          }
+        ]
+      },
+      {
+        heading: "Common Colour Theory Mistakes to Avoid",
+        paragraphs: [
+          "Even qualified designers can still get colour wrong. Some common errors include:"
+        ],
+        listItems: [
+          "Using excessive amounts of bright colours.",
+          "Selecting colours based purely on subjective choice.",
+          "Overlooking contrast and accessibility.",
+          "Incorrectly aligning a colour scheme with a brand’s key message.",
+          "Failing to check how a colour scheme appears on different displays."
+        ],
+        callout: "A highly colourful scheme may appear appealing, but an effective colour scheme will convey the appropriate message."
+      },
+      {
+        heading: "Final Thoughts",
+        paragraphs: [
+          "Understanding colour theory is key within design. After learning about the colour wheel and how colours work together, along with their associated emotions, it is simpler to select an appropriate scheme.",
+          "Whilst there is no need to commit all colour schemes to memory, nor adhere strictly to guidelines, it is good to trial various options and analyse their effects. You can then attempt to construct a variety of colour schemes, each suitable for different situations.",
+          "To further enhance your knowledge and build up confidence in using colour, try implementing your newfound knowledge into your own design work. As you do so, your comprehension of colour will steadily increase."
         ]
       }
     ]

@@ -13,17 +13,43 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
     <meta name="robots" content="noindex, nofollow" />
     <title>{pageTitle}</title>
 
-    <!-- Admin Route Protection -->
-    <script is:inline>
-      if (typeof sessionStorage !== "undefined" && sessionStorage.getItem("admin_auth") !== "true") {
-        window.location.replace("/admin");
-      }
+    <!-- Server-Verified Admin Session Protection -->
+    <script
+      is:inline
+      define:vars={{ publicApiUrl: import.meta.env.PUBLIC_API_URL || "" }}
+    >
+      document.documentElement.style.visibility = "hidden";
+      (async () => {
+        try {
+          const isLocal =
+            window.location.hostname === "localhost" ||
+            window.location.hostname === "127.0.0.1";
+          const apiBase = isLocal
+            ? publicApiUrl || "http://localhost:3000"
+            : window.location.origin;
+          const res = await fetch(`${apiBase}/api/auth/me`, {
+            credentials: "include",
+            cache: "no-store",
+          });
+          if (!res.ok) {
+            window.location.replace("/admin");
+            return;
+          }
+          const data = await res.json().catch(() => null);
+          if (!data || !data.authenticated) {
+            window.location.replace("/admin");
+            return;
+          }
+          document.documentElement.style.visibility = "";
+        } catch (_) {
+          window.location.replace("/admin");
+        }
+      })();
     </script>
   </head>
 
   <body>
     <main class="dashboard">
-
       <!-- Header -->
       <header class="topbar">
         <div>
@@ -32,8 +58,17 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
         </div>
 
         <div class="topbar-actions">
-          <a href="/" target="_blank" rel="noopener noreferrer" class="preview-btn">Live Site ↗</a>
-          <a href="/admin" class="logout" id="logoutBtn">Logout</a>
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="preview-btn"
+          >
+            Live Site ↗
+          </a>
+          <a href="/admin" class="logout" id="logoutBtn">
+            Logout
+          </a>
         </div>
       </header>
 
@@ -52,7 +87,6 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
         <h2>Manage Website</h2>
 
         <div class="control-grid">
-
           <button class="control-card" data-modal="contact">
             <span class="number">01</span>
             <h3>Contact Details</h3>
@@ -77,10 +111,12 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
           <button class="control-card" data-modal="redirect">
             <span class="number">04</span>
             <h3>Smart Link (/a)</h3>
-            <p>Control the /a redirect target (Instagram, YouTube, etc.) or Coming Soon.</p>
+            <p>
+              Control the /a redirect target (Instagram, YouTube, etc.) or
+              Coming Soon.
+            </p>
             <span class="action">Manage Link →</span>
           </button>
-
         </div>
       </section>
 
@@ -88,30 +124,27 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
       <section class="info">
         <h2>Quick Information</h2>
         <p>
-          Updates made in this control panel synchronize directly across the live website and storage.
+          Updates made in this control panel synchronize directly across the
+          live website and storage.
         </p>
       </section>
 
-      <footer>
-        Portfolio Admin Panel · Gaurav Doliya
-      </footer>
-
+      <footer>Portfolio Admin Panel · Gaurav Doliya</footer>
     </main>
 
     <!-- Modal -->
     <div class="modal-overlay" id="adminModal">
       <div class="modal-box">
-
         <div class="modal-header">
           <h2 id="modalTitle">Settings</h2>
-          <button type="button" id="closeModal" aria-label="Close">×</button>
+          <button type="button" id="closeModal" aria-label="Close">
+            ×
+          </button>
         </div>
 
         <div id="modalContent"></div>
-
       </div>
     </div>
-
   </body>
 </html>
 
@@ -144,7 +177,7 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
           <p class="form-message" id="contactMessage"></p>
 
         </form>
-      `
+      `,
     },
 
     resume: {
@@ -184,7 +217,7 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
           <p class="form-message" id="resumeMessage"></p>
 
         </form>
-      `
+      `,
     },
 
     theme: {
@@ -279,7 +312,7 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
           <p class="form-message" id="themeMessage"></p>
 
         </form>
-      `
+      `,
     },
 
     redirect: {
@@ -313,8 +346,8 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
           <p class="form-message" id="redirectMessage"></p>
 
         </form>
-      `
-    }
+      `,
+    },
   };
 
   let latestResumeUrl = "/CV_Gaurav_Doliya.pdf";
@@ -374,37 +407,56 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
 
   // Form events
   function attachFormEvents() {
-    const apiUrl = import.meta.env.PUBLIC_API_URL || "";
+    const isLocalHost =
+      typeof window !== "undefined" &&
+      (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1");
+    const apiUrl = isLocalHost
+      ? import.meta.env.PUBLIC_API_URL || "http://localhost:3000"
+      : window.location.origin;
 
     // 1. Contact form
     const contactForm = document.querySelector("#contactForm");
     if (contactForm) {
-      const emailInput = contactForm.querySelector("#email") as HTMLInputElement | null;
-      const phoneInput = contactForm.querySelector("#phone") as HTMLInputElement | null;
-      const message = contactForm.querySelector("#contactMessage") as HTMLElement | null;
+      const emailInput = contactForm.querySelector(
+        "#email",
+      ) as HTMLInputElement | null;
+      const phoneInput = contactForm.querySelector(
+        "#phone",
+      ) as HTMLInputElement | null;
+      const message = contactForm.querySelector(
+        "#contactMessage",
+      ) as HTMLElement | null;
 
       fetch(`${apiUrl}/api/contact`)
         .then((res) => res.json())
         .then((data) => {
           if (data?.success && data?.data) {
-            if (emailInput && !emailInput.value) emailInput.value = data.data.email || "";
-            if (phoneInput && !phoneInput.value) phoneInput.value = data.data.phone || data.data.whatsapp || "";
+            if (emailInput && !emailInput.value)
+              emailInput.value = data.data.email || "";
+            if (phoneInput && !phoneInput.value)
+              phoneInput.value = data.data.phone || data.data.whatsapp || "";
           }
         })
         .catch(() => {
-          if (emailInput && !emailInput.value) emailInput.value = "gauravdoliya.fxwork@gmail.com";
-          if (phoneInput && !phoneInput.value) phoneInput.value = "+91 83830 43341";
+          if (emailInput && !emailInput.value)
+            emailInput.value = "gauravdoliya.fxwork@gmail.com";
+          if (phoneInput && !phoneInput.value)
+            phoneInput.value = "+91 83830 43341";
         });
 
       contactForm.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const submitBtn = contactForm.querySelector("button[type='submit']") as HTMLButtonElement | null;
+        const submitBtn = contactForm.querySelector(
+          "button[type='submit']",
+        ) as HTMLButtonElement | null;
         const email = emailInput?.value.trim();
         const phone = phoneInput?.value.trim();
 
         if (!email || !phone) {
           if (message) {
-            message.textContent = "Please fill in both Email and Phone/WhatsApp.";
+            message.textContent =
+              "Please fill in both Email and Phone/WhatsApp.";
             message.style.color = "#f87171";
           }
           return;
@@ -424,29 +476,37 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
         try {
           const res = await fetch(`${apiUrl}/api/contact`, {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               email,
               phone,
-              whatsapp: phone.replace(/[^0-9]/g, "")
-            })
+              whatsapp: phone.replace(/[^0-9]/g, ""),
+            }),
           });
+          if (res.status === 401) {
+            window.location.replace("/admin");
+            return;
+          }
 
           const data = await res.json().catch(() => null);
           if (res.ok && data?.success) {
             if (message) {
-              message.textContent = data.message || "Contact details updated successfully!";
+              message.textContent =
+                data.message || "Contact details updated successfully!";
               message.style.color = "#4ade80";
             }
           } else {
             if (message) {
-              message.textContent = data?.message || "Failed to update contact details.";
+              message.textContent =
+                data?.message || "Failed to update contact details.";
               message.style.color = "#f87171";
             }
           }
         } catch (err) {
           if (message) {
-            message.textContent = "Network error: Unable to connect to backend.";
+            message.textContent =
+              "Network error: Unable to connect to backend.";
             message.style.color = "#f87171";
           }
         } finally {
@@ -465,24 +525,38 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
       resumeForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const fileInput = document.querySelector("#resumeFile") as HTMLInputElement | null;
-        const message = document.querySelector("#resumeMessage") as HTMLElement | null;
-        const submitButton = resumeForm.querySelector("button[type='submit']") as HTMLButtonElement | null;
-        const currentResumeLink = document.querySelector(".current-resume a") as HTMLAnchorElement | null;
-        const currentResumeName = document.querySelector("#resumeCurrentName") as HTMLElement | null;
+        const fileInput = document.querySelector(
+          "#resumeFile",
+        ) as HTMLInputElement | null;
+        const message = document.querySelector(
+          "#resumeMessage",
+        ) as HTMLElement | null;
+        const submitButton = resumeForm.querySelector(
+          "button[type='submit']",
+        ) as HTMLButtonElement | null;
+        const currentResumeLink = document.querySelector(
+          ".current-resume a",
+        ) as HTMLAnchorElement | null;
+        const currentResumeName = document.querySelector(
+          "#resumeCurrentName",
+        ) as HTMLElement | null;
 
         const file = fileInput?.files?.[0];
 
         if (!file || !message) return;
 
-        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+        const isPdf =
+          file.type === "application/pdf" ||
+          file.name.toLowerCase().endsWith(".pdf");
         if (!isPdf) {
           message.textContent = "Please select a valid PDF file.";
           message.style.color = "#f87171";
           return;
         }
 
-        const originalButtonText = submitButton ? submitButton.textContent : "Update Resume";
+        const originalButtonText = submitButton
+          ? submitButton.textContent
+          : "Update Resume";
         if (submitButton) {
           submitButton.disabled = true;
           submitButton.textContent = "Uploading...";
@@ -499,13 +573,19 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
 
           const response = await fetch(`${apiUrl}/api/resume/upload`, {
             method: "POST",
-            body: formData
+            credentials: "include",
+            body: formData,
           });
+          if (response.status === 401) {
+            window.location.replace("/admin");
+            return;
+          }
 
           const data = await response.json().catch(() => null);
 
           if (response.ok && data?.success) {
-            message.textContent = data.message || "Resume uploaded successfully!";
+            message.textContent =
+              data.message || "Resume uploaded successfully!";
             message.style.color = "#4ade80";
 
             const uploadedUrl = `${apiUrl}/uploads/resume.pdf`;
@@ -524,12 +604,14 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
               fileInput.value = "";
             }
           } else {
-            message.textContent = data?.message || "Failed to upload resume. Please try again.";
+            message.textContent =
+              data?.message || "Failed to upload resume. Please try again.";
             message.style.color = "#f87171";
           }
         } catch (error) {
           console.error("Resume upload error:", error);
-          message.textContent = "Network error: Unable to connect to backend server. Make sure backend is running.";
+          message.textContent =
+            "Network error: Unable to connect to backend server. Make sure backend is running.";
           message.style.color = "#f87171";
         } finally {
           if (submitButton) {
@@ -545,29 +627,53 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
     // 3. Theme form
     const themeForm = document.querySelector("#themeForm");
     if (themeForm) {
-      const heroInput = themeForm.querySelector("#heroColor") as HTMLInputElement | null;
-      const heroHex = themeForm.querySelector("#heroHexVal") as HTMLElement | null;
+      const heroInput = themeForm.querySelector(
+        "#heroColor",
+      ) as HTMLInputElement | null;
+      const heroHex = themeForm.querySelector(
+        "#heroHexVal",
+      ) as HTMLElement | null;
 
-      const primaryInput = themeForm.querySelector("#primaryColor") as HTMLInputElement | null;
-      const primaryHex = themeForm.querySelector("#primaryHexVal") as HTMLElement | null;
+      const primaryInput = themeForm.querySelector(
+        "#primaryColor",
+      ) as HTMLInputElement | null;
+      const primaryHex = themeForm.querySelector(
+        "#primaryHexVal",
+      ) as HTMLElement | null;
 
-      const grayInput = themeForm.querySelector("#grayColor") as HTMLInputElement | null;
-      const grayHex = themeForm.querySelector("#grayHexVal") as HTMLElement | null;
+      const grayInput = themeForm.querySelector(
+        "#grayColor",
+      ) as HTMLInputElement | null;
+      const grayHex = themeForm.querySelector(
+        "#grayHexVal",
+      ) as HTMLElement | null;
 
-      const bgInput = themeForm.querySelector("#backgroundColor") as HTMLInputElement | null;
+      const bgInput = themeForm.querySelector(
+        "#backgroundColor",
+      ) as HTMLInputElement | null;
       const bgHex = themeForm.querySelector("#bgHexVal") as HTMLElement | null;
 
-      const textInput = themeForm.querySelector("#textColor") as HTMLInputElement | null;
-      const textHex = themeForm.querySelector("#textHexVal") as HTMLElement | null;
+      const textInput = themeForm.querySelector(
+        "#textColor",
+      ) as HTMLInputElement | null;
+      const textHex = themeForm.querySelector(
+        "#textHexVal",
+      ) as HTMLElement | null;
 
-      const message = themeForm.querySelector("#themeMessage") as HTMLElement | null;
+      const message = themeForm.querySelector(
+        "#themeMessage",
+      ) as HTMLElement | null;
 
       function updateHexDisplays() {
-        if (heroHex && heroInput) heroHex.textContent = heroInput.value.toUpperCase();
-        if (primaryHex && primaryInput) primaryHex.textContent = primaryInput.value.toUpperCase();
-        if (grayHex && grayInput) grayHex.textContent = grayInput.value.toUpperCase();
+        if (heroHex && heroInput)
+          heroHex.textContent = heroInput.value.toUpperCase();
+        if (primaryHex && primaryInput)
+          primaryHex.textContent = primaryInput.value.toUpperCase();
+        if (grayHex && grayInput)
+          grayHex.textContent = grayInput.value.toUpperCase();
         if (bgHex && bgInput) bgHex.textContent = bgInput.value.toUpperCase();
-        if (textHex && textInput) textHex.textContent = textInput.value.toUpperCase();
+        if (textHex && textInput)
+          textHex.textContent = textInput.value.toUpperCase();
       }
 
       heroInput?.addEventListener("input", updateHexDisplays);
@@ -600,9 +706,12 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
               const primary = parsed.primaryColor || "#7C3AED";
               if (heroInput) heroInput.value = hero;
               if (primaryInput) primaryInput.value = primary;
-              if (grayInput && parsed.grayColor) grayInput.value = parsed.grayColor;
-              if (bgInput && parsed.backgroundColor) bgInput.value = parsed.backgroundColor;
-              if (textInput && parsed.textColor) textInput.value = parsed.textColor;
+              if (grayInput && parsed.grayColor)
+                grayInput.value = parsed.grayColor;
+              if (bgInput && parsed.backgroundColor)
+                bgInput.value = parsed.backgroundColor;
+              if (textInput && parsed.textColor)
+                textInput.value = parsed.textColor;
               updateHexDisplays();
             }
           } catch (_) {}
@@ -610,7 +719,9 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
 
       themeForm.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const submitBtn = themeForm.querySelector("button[type='submit']") as HTMLButtonElement | null;
+        const submitBtn = themeForm.querySelector(
+          "button[type='submit']",
+        ) as HTMLButtonElement | null;
         const heroColor = heroInput?.value || "#de4528";
         const primaryColor = primaryInput?.value || "#7C3AED";
         const grayColor = grayInput?.value || "#58687e";
@@ -631,15 +742,20 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
         try {
           const res = await fetch(`${apiUrl}/api/theme`, {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               primaryColor,
               heroColor,
               grayColor,
               backgroundColor,
-              textColor
-            })
+              textColor,
+            }),
           });
+          if (res.status === 401) {
+            window.location.replace("/admin");
+            return;
+          }
 
           const data = await res.json().catch(() => null);
 
@@ -651,22 +767,33 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
                 heroColor,
                 grayColor,
                 backgroundColor,
-                textColor
-              })
+                textColor,
+              }),
             );
-            document.documentElement.style.setProperty("--hero-accent", heroColor);
-            document.documentElement.style.setProperty("--accent", primaryColor);
-            document.documentElement.style.setProperty("--hero-gray", grayColor);
+            document.documentElement.style.setProperty(
+              "--hero-accent",
+              heroColor,
+            );
+            document.documentElement.style.setProperty(
+              "--accent",
+              primaryColor,
+            );
+            document.documentElement.style.setProperty(
+              "--hero-gray",
+              grayColor,
+            );
           } catch (_) {}
 
           if (res.ok && data?.success) {
             if (message) {
-              message.textContent = data.message || "Website colors updated successfully!";
+              message.textContent =
+                data.message || "Website colors updated successfully!";
               message.style.color = "#4ade80";
             }
           } else {
             if (message) {
-              message.textContent = data?.message || "Colors saved locally to browser!";
+              message.textContent =
+                data?.message || "Colors saved locally to browser!";
               message.style.color = "#4ade80";
             }
           }
@@ -679,19 +806,29 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
                 heroColor,
                 grayColor,
                 backgroundColor,
-                textColor
-              })
+                textColor,
+              }),
             );
-            document.documentElement.style.setProperty("--hero-accent", heroColor);
-            document.documentElement.style.setProperty("--accent", primaryColor);
-            document.documentElement.style.setProperty("--hero-gray", grayColor);
+            document.documentElement.style.setProperty(
+              "--hero-accent",
+              heroColor,
+            );
+            document.documentElement.style.setProperty(
+              "--accent",
+              primaryColor,
+            );
+            document.documentElement.style.setProperty(
+              "--hero-gray",
+              grayColor,
+            );
             if (message) {
               message.textContent = "Colors saved to local browser settings!";
               message.style.color = "#4ade80";
             }
           } catch (_) {
             if (message) {
-              message.textContent = "Network error: Unable to connect to backend.";
+              message.textContent =
+                "Network error: Unable to connect to backend.";
               message.style.color = "#f87171";
             }
           }
@@ -711,14 +848,19 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
           const defVal = btn.getAttribute("data-default");
           if (!targetId || !defVal) return;
 
-          const input = themeForm.querySelector(`#${targetId}`) as HTMLInputElement | null;
+          const input = themeForm.querySelector(
+            `#${targetId}`,
+          ) as HTMLInputElement | null;
           if (input) {
             input.value = defVal;
             updateHexDisplays();
 
             // Instant live preview
             if (targetId === "heroColor") {
-              document.documentElement.style.setProperty("--hero-accent", defVal);
+              document.documentElement.style.setProperty(
+                "--hero-accent",
+                defVal,
+              );
             } else if (targetId === "primaryColor") {
               document.documentElement.style.setProperty("--accent", defVal);
             } else if (targetId === "grayColor") {
@@ -733,7 +875,9 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
         });
       });
 
-      const resetBtn = themeForm.querySelector("#resetThemeBtn") as HTMLButtonElement | null;
+      const resetBtn = themeForm.querySelector(
+        "#resetThemeBtn",
+      ) as HTMLButtonElement | null;
       if (resetBtn) {
         resetBtn.addEventListener("click", async () => {
           const defaultHero = "#de4528";
@@ -759,23 +903,40 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
             heroColor: defaultHero,
             grayColor: defaultGray,
             backgroundColor: defaultBg,
-            textColor: defaultText
+            textColor: defaultText,
           };
 
           try {
-            localStorage.setItem("portfolio_theme", JSON.stringify(defaultTheme));
-            document.documentElement.style.setProperty("--hero-accent", defaultHero);
-            document.documentElement.style.setProperty("--accent", defaultPrimary);
-            document.documentElement.style.setProperty("--hero-gray", defaultGray);
+            localStorage.setItem(
+              "portfolio_theme",
+              JSON.stringify(defaultTheme),
+            );
+            document.documentElement.style.setProperty(
+              "--hero-accent",
+              defaultHero,
+            );
+            document.documentElement.style.setProperty(
+              "--accent",
+              defaultPrimary,
+            );
+            document.documentElement.style.setProperty(
+              "--hero-gray",
+              defaultGray,
+            );
             window.dispatchEvent(new Event("storage"));
           } catch (_) {}
 
           try {
-            await fetch(`${apiUrl}/api/theme`, {
+            const res = await fetch(`${apiUrl}/api/theme`, {
               method: "POST",
+              credentials: "include",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(defaultTheme)
+              body: JSON.stringify(defaultTheme),
             });
+            if (res.status === 401) {
+              window.location.replace("/admin");
+              return;
+            }
           } catch (_) {}
 
           if (message) {
@@ -789,9 +950,15 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
     // 4. Redirect form
     const redirectForm = document.querySelector("#redirectForm");
     if (redirectForm) {
-      const urlInput = redirectForm.querySelector("#targetUrl") as HTMLInputElement | null;
-      const message = redirectForm.querySelector("#redirectMessage") as HTMLElement | null;
-      const submitBtn = redirectForm.querySelector("button[type='submit']") as HTMLButtonElement | null;
+      const urlInput = redirectForm.querySelector(
+        "#targetUrl",
+      ) as HTMLInputElement | null;
+      const message = redirectForm.querySelector(
+        "#redirectMessage",
+      ) as HTMLElement | null;
+      const submitBtn = redirectForm.querySelector(
+        "button[type='submit']",
+      ) as HTMLButtonElement | null;
 
       // 1. Preload from local cache first
       try {
@@ -848,14 +1015,20 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
         try {
           const res = await fetch(`${apiUrl}/api/redirect`, {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ targetUrl })
+            body: JSON.stringify({ targetUrl }),
           });
+          if (res.status === 401) {
+            window.location.replace("/admin");
+            return;
+          }
 
           const data = await res.json().catch(() => null);
           if (res.ok && data?.success) {
             if (message) {
-              message.textContent = data.message || `Saved! /a is now redirecting to: ${targetUrl}`;
+              message.textContent =
+                data.message || `Saved! /a is now redirecting to: ${targetUrl}`;
               message.style.color = "#4ade80";
             }
           } else {
@@ -882,9 +1055,22 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
 
   // Logout
   const logoutBtn = document.querySelector("#logoutBtn");
-  logoutBtn?.addEventListener("click", () => {
-    sessionStorage.removeItem("admin_auth");
-    sessionStorage.removeItem("admin_user");
+  logoutBtn?.addEventListener("click", async (event) => {
+    event.preventDefault();
+    const isLocalHost =
+      typeof window !== "undefined" &&
+      (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1");
+    const apiUrl = isLocalHost
+      ? import.meta.env.PUBLIC_API_URL || "http://localhost:3000"
+      : window.location.origin;
+    try {
+      await fetch(`${apiUrl}/api/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch (_) {}
+    window.location.replace("/admin");
   });
 </script>
 
@@ -898,7 +1084,9 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
     margin: 0;
     background: #0c0706;
     color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+      sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -946,7 +1134,10 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
     background: #27272a;
   }
 
-  h1, h2, h3, p {
+  h1,
+  h2,
+  h3,
+  p {
     margin-top: 0;
   }
 
@@ -1202,7 +1393,8 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
     margin-top: 6px;
   }
 
-  .modal-box input:not([type="color"]):not([type="file"]):not([type="checkbox"]) {
+  .modal-box
+    input:not([type="color"]):not([type="file"]):not([type="checkbox"]) {
     width: 100%;
     height: 46px;
     padding: 0 14px;
@@ -1215,7 +1407,8 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
     transition: all 0.2s;
   }
 
-  .modal-box input:not([type="color"]):not([type="file"]):not([type="checkbox"]):focus {
+  .modal-box
+    input:not([type="color"]):not([type="file"]):not([type="checkbox"]):focus {
     border-color: #de4528;
     box-shadow: 0 0 0 2px rgba(222, 69, 40, 0.2);
   }
@@ -1376,7 +1569,8 @@ const pageTitle = "Portfolio Controls | Gaurav Doliya";
   }
 
   .color-hex {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 13px;
     font-weight: 800;
     color: #ffffff;

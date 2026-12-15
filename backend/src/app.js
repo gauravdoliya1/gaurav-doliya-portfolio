@@ -8,7 +8,7 @@ import contactRoutes from "./routes/contactRoutes.js";
 import themeRoutes from "./routes/themeRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import redirectRoutes from "./routes/redirectRoutes.js";
-import { getRedirectData } from "./controllers/redirectController.js";
+import { getRedirectData, validateRedirectUrl } from "./controllers/redirectController.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,8 +17,39 @@ const distDir = path.resolve(__dirname, "../../dist");
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+const defaultAllowedOrigins = [
+  "https://gauravdoliya.in",
+  "https://www.gauravdoliya.in",
+  "http://localhost:4321",
+  "http://127.0.0.1:4321",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000"
+];
+
+function getAllowedOrigins() {
+  const extra = (process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  return new Set([...defaultAllowedOrigins, ...extra]);
+}
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      if (getAllowedOrigins().has(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("CORS policy: Origin not allowed"));
+    },
+    credentials: true,
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type"]
+  })
+);
+
+app.use(express.json({ limit: "100kb" }));
 
 // API Routes
 app.use("/api/auth", authRoutes);
@@ -27,7 +58,7 @@ app.use("/api/contact", contactRoutes);
 app.use("/api/theme", themeRoutes);
 app.use("/api/redirect", redirectRoutes);
 
-// Smart Link (/a) direct redirect route
+// Smart Link (/a) direct redirect route (validated against safe URL policy)
 app.get(["/a", "/a/"], (req, res, next) => {
   const redirectInfo = getRedirectData();
   const envActive = process.env.REDIRECT_A_ACTIVE;
@@ -37,19 +68,17 @@ app.get(["/a", "/a/"], (req, res, next) => {
     ? String(envActive).trim().toLowerCase() === "true" || String(envActive).trim() === "1"
     : Boolean(redirectInfo?.isActive);
 
-  const targetUrl = (envTarget && String(envTarget).trim() !== "")
+  const rawTarget = (envTarget && String(envTarget).trim() !== "")
     ? String(envTarget).trim()
     : String(redirectInfo?.targetUrl || "").trim();
 
-  if (isActive && targetUrl) {
-    return res.redirect(307, targetUrl);
+  if (isActive && rawTarget) {
+    const check = validateRedirectUrl(rawTarget);
+    if (check.valid && check.url) {
+      return res.redirect(307, check.url);
+    }
   }
   next();
-});
-
-// Permanent SEO redirect from legacy /blog and /blog/ to canonical /blogs/
-app.get(["/blog", "/blog/"], (req, res) => {
-  return res.redirect(301, "/blogs/");
 });
 
 app.use(
@@ -58,6 +87,7 @@ app.use(
     setHeaders: (res) => {
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", "inline");
+      res.setHeader("X-Content-Type-Options", "nosniff");
     }
   })
 );
@@ -66,40 +96,21 @@ app.use(
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
 
-  // Catch-all handler for Astro static routes in Express 5
+  // Catch-all handler for SPA and Astro routes in Express 5
   app.use((req, res, next) => {
     if (req.path.startsWith("/api") || req.path.startsWith("/uploads")) {
       return next();
     }
-    const cleanPath = req.path.replace(/^\/+/, "");
-    if (!cleanPath) {
-      return res.sendFile(path.resolve(distDir, "index.html"));
-    }
-
+    const cleanPath = req.path.replace(/^\//, "");
     const indexPath = path.resolve(distDir, cleanPath, "index.html");
-    if (
-      indexPath.startsWith(distDir + path.sep) &&
-      fs.existsSync(indexPath) &&
-      fs.statSync(indexPath).isFile()
-    ) {
+    if (cleanPath && fs.existsSync(indexPath)) {
       return res.sendFile(indexPath);
     }
-
     const filePath = path.resolve(distDir, cleanPath);
-    if (
-      filePath.startsWith(distDir + path.sep) &&
-      fs.existsSync(filePath) &&
-      fs.statSync(filePath).isFile()
-    ) {
+    if (cleanPath && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
       return res.sendFile(filePath);
     }
-
-    // Never return homepage HTML (soft-404) for missing XML, TXT, or static asset files
-    if (path.extname(cleanPath)) {
-      return res.status(404).type("text/plain").send("Not Found");
-    }
-
-    return res.status(404).sendFile(path.resolve(distDir, "index.html"));
+    res.sendFile(path.resolve(distDir, "index.html"));
   });
 } else {
   app.get("/", (req, res) => {
@@ -110,6 +121,12 @@ if (fs.existsSync(distDir)) {
 // Error handling middleware
 app.use((err, req, res, next) => {
   if (err) {
+    if (err.message && err.message.startsWith("CORS policy")) {
+      return res.status(403).json({
+        success: false,
+        message: err.message
+      });
+    }
     return res.status(400).json({
       success: false,
       message: err.message || "Request failed"

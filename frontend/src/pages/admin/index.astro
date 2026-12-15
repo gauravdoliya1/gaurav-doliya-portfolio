@@ -69,6 +69,23 @@ const pageTitle = "Admin Login | Gaurav Doliya";
     </main>
 
     <script>
+      const isLocalHost =
+        typeof window !== "undefined" &&
+        (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+      const apiUrl = isLocalHost
+        ? (import.meta.env.PUBLIC_API_URL || "http://localhost:3000")
+        : window.location.origin;
+
+      // Check if an active server-verified admin session already exists
+      fetch(`${apiUrl}/api/auth/me`, { credentials: "include" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.authenticated) {
+            window.location.replace("/admin/dashboard");
+          }
+        })
+        .catch(() => {});
+
       const loginForm = document.querySelector("#loginForm");
       const message = document.querySelector("#message");
       const submitBtn = loginForm?.querySelector(".login-button") as HTMLButtonElement | null;
@@ -80,7 +97,7 @@ const pageTitle = "Admin Login | Gaurav Doliya";
         const passwordInput = document.querySelector("#password") as HTMLInputElement | null;
 
         const username = usernameInput?.value.trim() || "";
-        const password = passwordInput?.value.trim() || "";
+        const password = passwordInput?.value || "";
 
         if (!username || !password) {
           if (message) {
@@ -95,28 +112,17 @@ const pageTitle = "Admin Login | Gaurav Doliya";
           submitBtn.innerHTML = 'Verifying... <span>⏳</span>';
         }
 
-        const validUser = "gauravdoliya";
-        const validPass = "gd369";
-
         try {
-          const apiUrl = import.meta.env.PUBLIC_API_URL || (typeof window !== "undefined" && window.location.hostname !== "localhost" ? window.location.origin : "http://localhost:3000");
           const res = await fetch(`${apiUrl}/api/auth/login`, {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username, password })
-          }).catch(() => null);
+          });
 
-          let success = false;
-          if (res && res.ok) {
-            const data = await res.json().catch(() => null);
-            if (data?.success) success = true;
-          } else if (username === validUser && password === validPass) {
-            success = true;
-          }
+          const data = await res.json().catch(() => null);
 
-          if (success) {
-            sessionStorage.setItem("admin_auth", "true");
-            sessionStorage.setItem("admin_user", username);
+          if (res.ok && data?.success) {
             if (message) {
               message.textContent = "Login successful! Redirecting...";
               message.className = "message success";
@@ -126,17 +132,13 @@ const pageTitle = "Admin Login | Gaurav Doliya";
             }, 300);
           } else {
             if (message) {
-              message.textContent = "Invalid username or password. Please try again.";
+              message.textContent = data?.message || "Invalid username or password. Please try again.";
               message.className = "message error";
             }
           }
-        } catch (err) {
-          if (username === validUser && password === validPass) {
-            sessionStorage.setItem("admin_auth", "true");
-            sessionStorage.setItem("admin_user", username);
-            window.location.href = "/admin/dashboard";
-          } else if (message) {
-            message.textContent = "Invalid username or password.";
+        } catch (_) {
+          if (message) {
+            message.textContent = "Unable to reach authentication server. Please try again.";
             message.className = "message error";
           }
         } finally {

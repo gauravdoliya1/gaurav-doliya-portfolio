@@ -87,34 +87,51 @@ const socials = [
     <!-- Dynamic Redirection Engine: Prioritizes live saved URL (localStorage / Backend API) -->
     <script is:inline define:vars={{ defaultTarget: targetUrl }}>
       (async () => {
+        function isSafeHttpsUrl(raw) {
+          if (typeof raw !== "string") return "";
+          const trimmed = raw.trim();
+          if (!trimmed) return "";
+          try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol !== "https:" || parsed.username || parsed.password || !parsed.hostname) {
+              return "";
+            }
+            return parsed.href;
+          } catch (_) {
+            return "";
+          }
+        }
+
         let destination = "";
 
-        // 1. Check client-side storage for instant live update
+        // 1. Check client-side storage for instant live update (strictly validated)
         try {
           const localTarget = localStorage.getItem("smart_redirect_url");
           const localActive = localStorage.getItem("smart_redirect_active");
-          if (localActive !== "false" && localTarget && localTarget.trim()) {
-            destination = localTarget.trim();
+          if (localActive !== "false" && localTarget) {
+            destination = isSafeHttpsUrl(localTarget);
           }
         } catch (_) {}
 
         // 2. Fetch fresh real-time configuration from backend API
         try {
           const apiUrl =
-            window.location.hostname !== "localhost"
+            window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1"
               ? window.location.origin
               : "http://localhost:3000";
           const res = await fetch(`${apiUrl}/api/redirect`, { cache: "no-store" });
           if (res.ok) {
             const json = await res.json();
             if (json?.success && json?.data) {
-              if (json.data.isActive !== false && json.data.targetUrl && json.data.targetUrl.trim()) {
-                destination = json.data.targetUrl.trim();
-                try {
-                  localStorage.setItem("smart_redirect_url", destination);
-                } catch (_) {}
+              if (json.data.isActive !== false && json.data.targetUrl) {
+                const safeDest = isSafeHttpsUrl(json.data.targetUrl);
+                if (safeDest) {
+                  destination = safeDest;
+                  try {
+                    localStorage.setItem("smart_redirect_url", safeDest);
+                  } catch (_) {}
+                }
               } else if (json.data.isActive === false) {
-                // If explicitly disabled, do not redirect
                 destination = "";
               }
             }
@@ -122,11 +139,11 @@ const socials = [
         } catch (_) {}
 
         // 3. Fallback to build-time configured target if no dynamic URL found yet
-        if (!destination && defaultTarget && defaultTarget.trim()) {
-          destination = defaultTarget.trim();
+        if (!destination && defaultTarget) {
+          destination = isSafeHttpsUrl(defaultTarget);
         }
 
-        // 4. Execute redirection immediately if destination exists
+        // 4. Execute redirection immediately if validated destination exists
         if (destination) {
           try {
             window.location.replace(destination);

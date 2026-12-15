@@ -14,6 +14,57 @@ const defaultRedirect = {
   targetUrl: "https://youtube.com/@gauravdoliya"
 };
 
+export function validateRedirectUrl(rawUrl) {
+  if (typeof rawUrl !== "string") {
+    return { valid: false, message: "Redirect URL must be a string" };
+  }
+
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    return { valid: true, url: "" };
+  }
+
+  if (trimmed.length > 2048) {
+    return { valid: false, message: "Redirect URL is too long" };
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch (_) {
+    return { valid: false, message: "Malformed redirect URL" };
+  }
+
+  if (parsed.protocol !== "https:") {
+    return { valid: false, message: "Only https:// redirect URLs are allowed" };
+  }
+
+  if (parsed.username || parsed.password) {
+    return { valid: false, message: "Redirect URL must not contain embedded credentials" };
+  }
+
+  if (!parsed.hostname) {
+    return { valid: false, message: "Redirect URL must include a valid hostname" };
+  }
+
+  const allowlistRaw = process.env.ALLOWED_REDIRECT_DOMAINS;
+  if (allowlistRaw && allowlistRaw.trim()) {
+    const allowedDomains = allowlistRaw
+      .split(",")
+      .map((d) => d.trim().toLowerCase())
+      .filter(Boolean);
+    const host = parsed.hostname.toLowerCase();
+    const isAllowed = allowedDomains.some(
+      (domain) => host === domain || host.endsWith(`.${domain}`)
+    );
+    if (!isAllowed) {
+      return { valid: false, message: "Redirect domain is not in the approved allowlist" };
+    }
+  }
+
+  return { valid: true, url: parsed.href };
+}
+
 export const getRedirectData = () => {
   try {
     if (fs.existsSync(backendDataFile)) {
@@ -39,34 +90,41 @@ export const getRedirect = (req, res) => {
 };
 
 export const updateRedirect = (req, res) => {
-  const { targetUrl } = req.body;
-  const current = getRedirectData();
+  const { targetUrl } = req.body || {};
+  if (targetUrl === undefined) {
+    return res.status(400).json({
+      success: false,
+      message: "targetUrl is required"
+    });
+  }
 
-  const trimmedUrl = targetUrl !== undefined ? String(targetUrl).trim() : current.targetUrl;
-  const isActive = Boolean(trimmedUrl);
+  const validation = validateRedirectUrl(targetUrl);
+  if (!validation.valid) {
+    return res.status(400).json({
+      success: false,
+      message: validation.message
+    });
+  }
 
   const updated = {
-    isActive,
-    targetUrl: trimmedUrl
+    isActive: Boolean(validation.url),
+    targetUrl: validation.url
   };
 
   try {
     const jsonString = JSON.stringify(updated, null, 2);
 
-    // 1. Save to backend/data/redirectConfig.json
     const backendDir = path.dirname(backendDataFile);
     if (!fs.existsSync(backendDir)) {
       fs.mkdirSync(backendDir, { recursive: true });
     }
     fs.writeFileSync(backendDataFile, jsonString, "utf-8");
 
-    // 2. Save to frontend/src/data/redirectConfig.json
     const frontendDir = path.dirname(frontendDataFile);
     if (fs.existsSync(frontendDir)) {
       fs.writeFileSync(frontendDataFile, jsonString, "utf-8");
     }
 
-    // 3. Save to dist/data/redirectConfig.json if dist exists
     const distDir = path.dirname(distDataFile);
     if (fs.existsSync(distDir)) {
       fs.writeFileSync(distDataFile, jsonString, "utf-8");

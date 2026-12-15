@@ -23,6 +23,21 @@ const prevPost = currentIndex > 0 ? blogs[currentIndex - 1] : null;
 const nextPost = currentIndex < blogs.length - 1 ? blogs[currentIndex + 1] : null;
 const parsedDate = new Date(post.date);
 const publishedIso = Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate.toISOString();
+
+// Allow only safe inline formatting tags (<em>, <strong>) and escape everything else
+function sanitizeInlineHtml(raw: string): string {
+  const escaped = raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+  return escaped
+    .replace(/&lt;em&gt;/gi, "<em>")
+    .replace(/&lt;\/em&gt;/gi, "</em>")
+    .replace(/&lt;strong&gt;/gi, "<strong>")
+    .replace(/&lt;\/strong&gt;/gi, "</strong>");
+}
 ---
 
 <html lang="en" class="dark">
@@ -227,9 +242,68 @@ const publishedIso = Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate
               {sec.paragraphs.map((para) => (
                 <p
                   class="text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 font-normal"
-                  set:html={para}
+                  set:html={sanitizeInlineHtml(para)}
                 />
               ))}
+
+              {sec.subsections && (
+                <div class="space-y-6 pt-2">
+                  {sec.subsections.map((sub) => (
+                    <div class="space-y-3">
+                      <h3 class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white">
+                        {sub.subheading}
+                      </h3>
+                      <p
+                        class="text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 font-normal"
+                        set:html={sanitizeInlineHtml(sub.text)}
+                      />
+                      {sub.image && (
+                        <figure class="my-4 overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/40">
+                          <img
+                            src={sub.image}
+                            alt={sub.imageAlt || sub.subheading}
+                            class="w-full h-auto object-cover"
+                            loading="lazy"
+                          />
+                        </figure>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {sec.table && (
+                <div class="my-6 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+                  <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr class="bg-accent text-white">
+                        {sec.table.headers.map((header) => (
+                          <th class="px-4 py-3 font-bold uppercase tracking-wider text-xs">
+                            {header}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
+                      {sec.table.rows.map((row) => (
+                        <tr class="bg-white dark:bg-[#121215] odd:bg-zinc-50 dark:odd:bg-zinc-900/40">
+                          {row.map((cell, idx) => (
+                            <td
+                              class={`px-4 py-3 ${
+                                idx === 0
+                                  ? "font-bold text-zinc-900 dark:text-white whitespace-nowrap"
+                                  : "text-zinc-700 dark:text-zinc-300"
+                              }`}
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
 
               {sec.callout && (
                 <div class="my-6 rounded-md border border-zinc-200 bg-zinc-100/70 p-5 dark:border-zinc-800 dark:bg-zinc-900/40">

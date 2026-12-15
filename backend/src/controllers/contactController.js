@@ -8,6 +8,8 @@ const __dirname = path.dirname(__filename);
 const backendDataFile = path.resolve(__dirname, "../../data/contact.json");
 const frontendDataFile = path.resolve(__dirname, "../../../frontend/src/data/contact.json");
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const defaultContact = {
   email: "gauravdoliya.fxwork@gmail.com",
   phone: "+91 83830 43341",
@@ -28,6 +30,19 @@ const getContactData = () => {
   return defaultContact;
 };
 
+function validateLinkedInUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return true;
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    return parsed.protocol === "https:" && (host === "linkedin.com" || host.endsWith(".linkedin.com"));
+  } catch (_) {
+    return false;
+  }
+}
+
 export const getContact = (req, res) => {
   const data = getContactData();
   return res.status(200).json({
@@ -37,12 +52,52 @@ export const getContact = (req, res) => {
 };
 
 export const updateContact = (req, res) => {
-  const { email, phone, whatsapp, linkedin, location } = req.body;
+  const body = req.body || {};
+  const allowedFields = ["email", "phone", "whatsapp", "linkedin", "location"];
 
-  if (!email) {
+  for (const key of Object.keys(body)) {
+    if (!allowedFields.includes(key)) {
+      return res.status(400).json({
+        success: false,
+        message: `Unexpected field: ${key}`
+      });
+    }
+  }
+
+  const { email, phone, whatsapp, linkedin, location } = body;
+
+  if (typeof email !== "string" || !email.trim() || email.trim().length > 254 || !EMAIL_REGEX.test(email.trim())) {
     return res.status(400).json({
       success: false,
-      message: "Email address is required"
+      message: "A valid email address is required"
+    });
+  }
+
+  if (phone !== undefined && (typeof phone !== "string" || phone.trim().length > 40)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid phone number format"
+    });
+  }
+
+  if (whatsapp !== undefined && (typeof whatsapp !== "string" || whatsapp.trim().length > 40)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid WhatsApp number format"
+    });
+  }
+
+  if (linkedin !== undefined && !validateLinkedInUrl(linkedin)) {
+    return res.status(400).json({
+      success: false,
+      message: "LinkedIn URL must be a valid https://linkedin.com URL"
+    });
+  }
+
+  if (location !== undefined && (typeof location !== "string" || location.trim().length > 120)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid location format"
     });
   }
 
@@ -58,14 +113,12 @@ export const updateContact = (req, res) => {
   try {
     const jsonString = JSON.stringify(updated, null, 2);
 
-    // Save to backend data file
     const backendDir = path.dirname(backendDataFile);
     if (!fs.existsSync(backendDir)) {
       fs.mkdirSync(backendDir, { recursive: true });
     }
     fs.writeFileSync(backendDataFile, jsonString, "utf-8");
 
-    // Automatically sync to frontend data folder
     const frontendDir = path.dirname(frontendDataFile);
     if (fs.existsSync(frontendDir)) {
       fs.writeFileSync(frontendDataFile, jsonString, "utf-8");
